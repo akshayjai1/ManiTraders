@@ -1,0 +1,21 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173b35"><meta name="description" content="Discover tile designs and shop availability from Bhopal Tile & Trade.">
+  <link rel="manifest" href="{% url 'manifest' %}"><link rel="icon" href="{% static 'img/app-icon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <title>{% block title %}Bhopal Tile & Trade{% endblock %}</title>
+</head>
+<body>
+  <header class="site-header"><div class="nav-wrap">
+    <a class="brand" href="{% url 'catalog:index' %}"><span class="brand-mark">T</span><span><strong>Tile & Trade</strong><small>BHOPAL · THREE SHOPS</small></span></a>
+    <nav class="main-nav"><a href="{% url 'catalog:index' %}#catalog">Catalog</a><a href="{% url 'catalog:index' %}#shops">Our shops</a>
+      {% if user.is_authenticated %}{% if user.is_staff %}<a href="/admin/">Staff admin</a>{% else %}<a href="{% url 'catalog:business_stock' %}">Business stock</a>{% endif %}<form action="{% url 'logout' %}" method="post" class="nav-form">{% csrf_token %}<button class="text-button">Sign out</button></form>{% else %}<a href="{% url 'login' %}">Business sign in</a>{% endif %}</nav>
+    <button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+  </div></header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer class="site-footer"><div class="footer-inner"><a class="brand brand-light" href="{% url 'catalog:index' %}"><span class="brand-mark">T</span><span><strong>Tile & Trade</strong><small>BHOPAL · THREE SHOPS</small></span></a><span>Made for homes, builders & local businesses.</span><span>© {% now "Y" %} Tile & Trade Bhopal</span></div></footer>
+  <script src="{% static 'js/app.js' %}" defer></script>
+</body>
+</html>
