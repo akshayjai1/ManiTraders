@@ -19,7 +19,25 @@ Copy-Item .env.example .env
 
 Open `http://127.0.0.1:8000/`; staff manage shops, categories, products, inventory, and business customers at `/admin/`. Product images must be JPG, PNG, or WebP files.
 
-SQLite is used locally. For deployment, install `requirements-production.txt`, set `DATABASE_URL` for PostgreSQL, and set `R2_*` values to use Cloudflare R2 for images; otherwise uploads go to `media/`. For public R2 images, configure an R2 public/custom domain and set `R2_PUBLIC_DOMAIN`; without a public domain, the app generates signed image URLs.
+SQLite is used locally. Product images use local `media/` storage unless R2 is enabled with the four required settings below. Install `requirements-production.txt` in the environment where the app runs (it includes `django-storages` and its S3 client).
+
+### Configure Cloudflare R2 for product images
+
+1. In Cloudflare, create an R2 bucket and create an **S3 API token** with read/write access to that bucket. Use its **Access Key ID** and **Secret Access Key**; a general Cloudflare API token is not an S3 credential.
+2. Set these environment variables in `.env` for local development, or in your hosting provider's environment settings:
+
+   ```dotenv
+   R2_BUCKET_NAME=your-bucket-name
+   R2_ACCESS_KEY_ID=your-access-key-id
+   R2_SECRET_ACCESS_KEY=your-secret-access-key
+   R2_ENDPOINT_URL=https://your-account-id.r2.cloudflarestorage.com
+   ```
+
+   Find the account ID in the R2 dashboard. The endpoint must be the account-level S3 endpoint, not the bucket's public URL. Keep the secret key out of source control.
+3. For public product images, enable public access for the bucket or connect a custom domain to it, then set `R2_PUBLIC_DOMAIN` to the hostname only (for example `images.example.com`, with no `https://`). If left blank, the app uses signed URLs for a private bucket.
+4. Restart the app and upload a product image in the Django admin. New image uploads will be stored in R2; existing files in `media/` are not moved automatically.
+
+Leave all `R2_*` values blank to continue using local filesystem storage. In production, also follow the deployment steps below.
 
 ## Deployment notes
 

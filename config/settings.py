@@ -2,6 +2,8 @@ import os
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Read a small .env file without adding a dependency. Process environment wins.
@@ -63,14 +65,25 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 R2_BUCKET_NAME = os.getenv("R2_BUCKET_NAME", "").strip()
+R2_ACCESS_KEY_ID = os.getenv("R2_ACCESS_KEY_ID", "").strip()
+R2_SECRET_ACCESS_KEY = os.getenv("R2_SECRET_ACCESS_KEY", "").strip()
+R2_ENDPOINT_URL = os.getenv("R2_ENDPOINT_URL", "").strip()
+R2_PUBLIC_DOMAIN = os.getenv("R2_PUBLIC_DOMAIN", "").strip()
+R2_CONFIGURATION = (R2_BUCKET_NAME, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT_URL)
+if any(R2_CONFIGURATION) and not all(R2_CONFIGURATION):
+    raise ImproperlyConfigured(
+        "Cloudflare R2 requires R2_BUCKET_NAME, R2_ACCESS_KEY_ID, "
+        "R2_SECRET_ACCESS_KEY, and R2_ENDPOINT_URL."
+    )
+
 if R2_BUCKET_NAME:
     INSTALLED_APPS.append("storages")
     STORAGES = {"default": {"BACKEND": "storages.backends.s3.S3Storage", "OPTIONS": {
-        "bucket_name": R2_BUCKET_NAME, "access_key": os.getenv("R2_ACCESS_KEY_ID", ""),
-        "secret_key": os.getenv("R2_SECRET_ACCESS_KEY", ""), "endpoint_url": os.getenv("R2_ENDPOINT_URL", ""),
+        "bucket_name": R2_BUCKET_NAME, "access_key": R2_ACCESS_KEY_ID,
+        "secret_key": R2_SECRET_ACCESS_KEY, "endpoint_url": R2_ENDPOINT_URL,
         "region_name": "auto", "default_acl": None,
-        "querystring_auth": not bool(os.getenv("R2_PUBLIC_DOMAIN", "").strip()),
-        "custom_domain": os.getenv("R2_PUBLIC_DOMAIN", "").strip() or None, "file_overwrite": False,
+        "querystring_auth": not bool(R2_PUBLIC_DOMAIN),
+        "custom_domain": R2_PUBLIC_DOMAIN or None, "file_overwrite": False,
         "object_parameters": {"CacheControl": "public, max-age=86400"}}},
         "staticfiles": {"BACKEND": STATIC_STORAGE_BACKEND}}
 else:

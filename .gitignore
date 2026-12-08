@@ -8,3 +8,4 @@ staticfiles/
 .pytest_cache/
 !static/img/app-icon-192.png
 !static/img/app-icon-512.png
+.venv-cpython/
